@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
+import { LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { FieldError, PageHeader, selectClass } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -24,9 +25,15 @@ const textFields: { key: keyof Pick<Profile, "studentId" | "name" | "email" | "c
 ];
 
 function ProfilePage() {
+  const navigate = useNavigate();
   const profile = useStore((s) => s.profile);
   const [form, setForm] = useState<Profile>(profile);
   const [errors, setErrors] = useState<Partial<Record<keyof Profile, string>>>({});
+
+  const handleLogout = async () => {
+    await actions.logout();
+    navigate({ to: "/", replace: true });
+  };
 
   useEffect(() => {
     setForm(profile);
@@ -166,6 +173,17 @@ function ProfilePage() {
           </Button>
         </div>
       </form>
+
+      <div className="mt-6 flex max-w-2xl flex-col gap-3 rounded-lg border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-sm font-semibold text-foreground">Account Session</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">Sign out of your ISKOEASE student account on this device.</p>
+        </div>
+        <Button type="button" variant="destructive" onClick={handleLogout} className="gap-2 self-start sm:self-auto">
+          <LogOut className="h-4 w-4" />
+          Log out
+        </Button>
+      </div>
     </>
   );
 }

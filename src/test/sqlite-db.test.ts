@@ -10,6 +10,8 @@ import {
   submitStudentApplication,
   toggleSavedScholarship,
   updateStudentProfile,
+  upsertAnnouncement,
+  upsertScholarship,
   verifySessionToken,
 } from "@/server/db";
 import type { Profile } from "@/lib/seed";
@@ -39,10 +41,11 @@ describe("SQLite database layer", () => {
     delete process.env["ISKOEASE_DB_PATH"];
   });
 
-  it("seeds scholarships and announcements without mock users", () => {
+  it("starts with empty tables and no mock data", () => {
     const data = getBootstrapData(null);
-    expect(data.scholarships.length).toBeGreaterThan(0);
-    expect(data.announcements.length).toBeGreaterThan(0);
+    expect(data.scholarships).toHaveLength(0);
+    expect(data.announcements).toHaveLength(0);
+    expect(data.applications).toHaveLength(0);
     expect(data.googleAccounts).toHaveLength(0);
     expect(data.role).toBeNull();
   });
@@ -87,11 +90,35 @@ describe("SQLite database layer", () => {
     const existingGoogle = authenticateWithGoogle("jose.rizal@nemsu.edu.ph");
     expect(existingGoogle).toEqual({ ok: true, isNew: false, userId: reg.userId, role: "student" });
 
-    toggleSavedScholarship(reg.userId, "s1");
+    upsertScholarship({
+      title: "NEMSU Merit Grant",
+      provider: "NEMSU",
+      category: "University",
+      location: "Surigao del Sur",
+      description: "Merit scholarship for NEMSU students.",
+      benefits: "Full tuition",
+      eligibility: ["Enrolled at NEMSU"],
+      documents: ["Certificate of Registration"],
+      instructions: "Submit online.",
+      deadline: "2027-01-15",
+      active: true,
+    });
+    upsertAnnouncement({
+      title: "Applications Open",
+      institution: "NEMSU",
+      date: "2026-12-01",
+      content: "Scholarship applications are now open.",
+    });
+
+    const createdScholarship = getBootstrapData(reg.userId).scholarships[0];
+    expect(createdScholarship).toBeDefined();
+    if (!createdScholarship) return;
+
+    toggleSavedScholarship(reg.userId, createdScholarship.id);
     updateStudentProfile(reg.userId, { ...sampleProfile, email: "jose.rizal@nemsu.edu.ph", gwa: "1.25" });
     submitStudentApplication(reg.userId, {
-      scholarshipId: "s1",
-      scholarshipTitle: "Merit Scholarship Program (Demo)",
+      scholarshipId: createdScholarship.id,
+      scholarshipTitle: createdScholarship.title,
       name: "Jose Rizal",
       email: "jose.rizal@nemsu.edu.ph",
       school: "North Eastern Mindanao State University",
@@ -106,9 +133,10 @@ describe("SQLite database layer", () => {
 
     const state = getBootstrapData(reg.userId);
     expect(state.role).toBe("student");
-    expect(state.saved).toEqual(["s1"]);
+    expect(state.saved).toEqual([createdScholarship.id]);
     expect(state.profile.gwa).toBe("1.25");
     expect(state.applications).toHaveLength(1);
+    expect(state.announcements).toHaveLength(1);
     expect(state.googleAccounts).toHaveLength(1);
   });
 });

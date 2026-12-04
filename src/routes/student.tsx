@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Bookmark, FileText, LayoutDashboard, Megaphone, Search, User } from "lucide-react";
+import { Bookmark, FileText, LayoutDashboard, Megaphone, Search } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { useStore } from "@/lib/store";
 
@@ -13,7 +13,6 @@ const nav = [
   { to: "/student/saved", label: "Saved Scholarships", icon: Bookmark },
   { to: "/student/applications", label: "My Applications", icon: FileText },
   { to: "/student/announcements", label: "Announcements", icon: Megaphone },
-  { to: "/student/profile", label: "My Profile", icon: User },
 ];
 
 function StudentLayout() {

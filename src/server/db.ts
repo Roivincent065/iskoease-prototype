@@ -2,15 +2,13 @@ import Database from "better-sqlite3";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import {
-  seedAnnouncements,
-  seedScholarships,
-  type Announcement,
-  type Application,
-  type AppStatus,
-  type Category,
-  type Profile,
-  type Scholarship,
+import type {
+  Announcement,
+  Application,
+  AppStatus,
+  Category,
+  Profile,
+  Scholarship,
 } from "@/lib/seed";
 
 export type Role = "student" | "admin" | null;
@@ -133,42 +131,6 @@ function initSchema(db: Database.Database) {
   `);
 }
 
-function seedInitialContent(db: Database.Database) {
-  const scCount = db.prepare("SELECT COUNT(*) as count FROM scholarships").get() as { count: number };
-  if (scCount.count === 0) {
-    const insertScholarship = db.prepare(`
-      INSERT INTO scholarships (id, title, provider, category, location, description, benefits, eligibility, documents, instructions, deadline, active, created_at)
-      VALUES (@id, @title, @provider, @category, @location, @description, @benefits, @eligibility, @documents, @instructions, @deadline, @active, @created_at)
-    `);
-    const tx = db.transaction((items: Scholarship[]) => {
-      for (const s of items) {
-        insertScholarship.run({
-          ...s,
-          eligibility: JSON.stringify(s.eligibility),
-          documents: JSON.stringify(s.documents),
-          active: s.active ? 1 : 0,
-          created_at: s.createdAt,
-        });
-      }
-    });
-    tx(seedScholarships);
-  }
-
-  const anCount = db.prepare("SELECT COUNT(*) as count FROM announcements").get() as { count: number };
-  if (anCount.count === 0) {
-    const insertAnnouncement = db.prepare(`
-      INSERT INTO announcements (id, title, institution, date, content)
-      VALUES (@id, @title, @institution, @date, @content)
-    `);
-    const tx = db.transaction((items: Announcement[]) => {
-      for (const a of items) {
-        insertAnnouncement.run(a);
-      }
-    });
-    tx(seedAnnouncements);
-  }
-}
-
 export function getDb(): Database.Database {
   if (dbInstance) return dbInstance;
   const dbPath = getDbPath();
@@ -177,7 +139,6 @@ export function getDb(): Database.Database {
   }
   const db = new Database(dbPath);
   initSchema(db);
-  seedInitialContent(db);
   dbInstance = db;
   return db;
 }

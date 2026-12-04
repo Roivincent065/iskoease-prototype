@@ -135,8 +135,8 @@
   --danger-soft: oklch(0.95 0.03 27);
 
   /* Borders and focus */
-  --border: oklch(0.90 0.018 265);
-  --input: oklch(0.88 0.022 265);
+  --border: oklch(0.80 0.025 265);
+  --input: oklch(0.76 0.03 265);
   --ring: oklch(0.50 0.20 262);
 
   /* Charts */
@@ -153,7 +153,7 @@
   --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: oklch(0.935 0.04 280);
   --sidebar-accent-foreground: oklch(0.32 0.14 275);
-  --sidebar-border: oklch(0.90 0.018 265);
+  --sidebar-border: oklch(0.80 0.025 265);
   --sidebar-ring: oklch(0.50 0.20 262);
 }
 
