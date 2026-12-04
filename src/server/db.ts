@@ -5,6 +5,7 @@ import path from "node:path";
 import type {
   Announcement,
   Application,
+  ApplicationDetails,
   AppStatus,
   Category,
   Profile,
@@ -96,6 +97,7 @@ function initSchema(db: Database.Database) {
       instructions TEXT NOT NULL,
       deadline TEXT NOT NULL,
       active INTEGER NOT NULL DEFAULT 1,
+      poster_url TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL
     );
 
@@ -119,6 +121,7 @@ function initSchema(db: Database.Database) {
       year_level TEXT NOT NULL,
       statement TEXT NOT NULL,
       documents TEXT NOT NULL,
+      details TEXT NOT NULL DEFAULT '{}',
       status TEXT NOT NULL,
       submitted_at TEXT NOT NULL
     );
@@ -129,6 +132,26 @@ function initSchema(db: Database.Database) {
       PRIMARY KEY (user_id, scholarship_id)
     );
   `);
+
+  const scholarshipCols = db.prepare("PRAGMA table_info(scholarships)").all() as { name: string }[];
+  if (!scholarshipCols.some((c) => c.name === "poster_url")) {
+    db.exec("ALTER TABLE scholarships ADD COLUMN poster_url TEXT NOT NULL DEFAULT ''");
+  }
+
+  const applicationCols = db.prepare("PRAGMA table_info(applications)").all() as { name: string }[];
+  if (!applicationCols.some((c) => c.name === "details")) {
+    db.exec("ALTER TABLE applications ADD COLUMN details TEXT NOT NULL DEFAULT '{}'");
+  }
+}
+
+function ensureTempAdmin(db: Database.Database) {
+  const existing = db.prepare("SELECT id FROM users WHERE LOWER(email) = 'admin@nemsu.edu.ph'").get();
+  if (existing) return;
+  const now = new Date().toISOString();
+  db.prepare(
+    `INSERT INTO users (id, email, password_hash, role, auth_provider, accepted_terms_at, created_at)
+     VALUES (?, ?, ?, 'admin', 'email', ?, ?)`,
+  ).run("u-admin-temp", "admin@nemsu.edu.ph", hashPassword("admin123"), now, now);
 }
 
 export function getDb(): Database.Database {
@@ -139,6 +162,7 @@ export function getDb(): Database.Database {
   }
   const db = new Database(dbPath);
   initSchema(db);
+  ensureTempAdmin(db);
   dbInstance = db;
   return db;
 }
@@ -203,6 +227,7 @@ interface ScholarshipRow {
   instructions: string;
   deadline: string;
   active: number;
+  poster_url: string;
   created_at: string;
 }
 
@@ -218,6 +243,7 @@ interface ApplicationRow {
   year_level: string;
   statement: string;
   documents: string;
+  details: string;
   status: AppStatus;
   submitted_at: string;
 }
@@ -236,11 +262,21 @@ function mapScholarship(row: ScholarshipRow): Scholarship {
     instructions: row.instructions,
     deadline: row.deadline,
     active: row.active === 1,
+    posterUrl: row.poster_url || undefined,
     createdAt: row.created_at,
   };
 }
 
 function mapApplication(row: ApplicationRow): Application {
+  let details: ApplicationDetails | undefined;
+  try {
+    const parsed = JSON.parse(row.details || "{}") as Partial<ApplicationDetails>;
+    if (parsed && Object.keys(parsed).length > 0) {
+      details = parsed as ApplicationDetails;
+    }
+  } catch {
+    details = undefined;
+  }
   return {
     id: row.id,
     scholarshipId: row.scholarship_id,
@@ -252,6 +288,7 @@ function mapApplication(row: ApplicationRow): Application {
     yearLevel: row.year_level,
     statement: row.statement,
     documents: JSON.parse(row.documents) as string[],
+    details,
     status: row.status,
     submittedAt: row.submitted_at,
   };
@@ -473,8 +510,8 @@ export function submitStudentApplication(
 ) {
   const db = getDb();
   db.prepare(
-    `INSERT INTO applications (id, scholarship_id, user_id, scholarship_title, name, email, school, course, year_level, statement, documents, status, submitted_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Submitted', ?)`,
+    `INSERT INTO applications (id, scholarship_id, user_id, scholarship_title, name, email, school, course, year_level, statement, documents, details, status, submitted_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Submitted', ?)`,
   ).run(
     "ap-" + uid(),
     app.scholarshipId,
@@ -487,6 +524,7 @@ export function submitStudentApplication(
     app.yearLevel,
     app.statement,
     JSON.stringify(app.documents),
+    JSON.stringify(app.details ?? {}),
     today(),
   );
 }
@@ -500,7 +538,7 @@ export function upsertScholarship(sc: Omit<Scholarship, "id" | "createdAt"> & { 
   if (sc.id) {
     db.prepare(
       `UPDATE scholarships
-       SET title = ?, provider = ?, category = ?, location = ?, description = ?, benefits = ?, eligibility = ?, documents = ?, instructions = ?, deadline = ?, active = ?
+       SET title = ?, provider = ?, category = ?, location = ?, description = ?, benefits = ?, eligibility = ?, documents = ?, instructions = ?, deadline = ?, active = ?, poster_url = ?
        WHERE id = ?`,
     ).run(
       sc.title,
@@ -514,12 +552,13 @@ export function upsertScholarship(sc: Omit<Scholarship, "id" | "createdAt"> & { 
       sc.instructions,
       sc.deadline,
       sc.active ? 1 : 0,
+      sc.posterUrl ?? "",
       sc.id,
     );
   } else {
     db.prepare(
-      `INSERT INTO scholarships (id, title, provider, category, location, description, benefits, eligibility, documents, instructions, deadline, active, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO scholarships (id, title, provider, category, location, description, benefits, eligibility, documents, instructions, deadline, active, poster_url, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).run(
       "s-" + uid(),
       sc.title,
@@ -533,6 +572,7 @@ export function upsertScholarship(sc: Omit<Scholarship, "id" | "createdAt"> & { 
       sc.instructions,
       sc.deadline,
       sc.active ? 1 : 0,
+      sc.posterUrl ?? "",
       today(),
     );
   }

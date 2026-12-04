@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent, type ReactNode } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { ImagePlus, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDelete, Empty, FieldError, PageHeader, Tag, selectClass } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -21,14 +21,20 @@ type FormState = {
   id?: string;
   title: string; provider: string; category: Category; location: string; description: string;
   benefits: string; eligibility: string; documents: string; instructions: string; deadline: string; active: boolean;
+  posterUrl: string;
 };
 
 const blank: FormState = {
   title: "", provider: "", category: "Government", location: "", description: "", benefits: "",
-  eligibility: "", documents: "", instructions: "", deadline: "", active: true,
+  eligibility: "", documents: "", instructions: "", deadline: "", active: true, posterUrl: "",
 };
 
-const toForm = (s: Scholarship): FormState => ({ ...s, eligibility: s.eligibility.join("\n"), documents: s.documents.join("\n") });
+const toForm = (s: Scholarship): FormState => ({
+  ...s,
+  posterUrl: s.posterUrl ?? "",
+  eligibility: s.eligibility.join("\n"),
+  documents: s.documents.join("\n"),
+});
 const lines = (v: string) => v.split("\n").map((x) => x.trim()).filter(Boolean);
 
 function ManageScholarships() {
@@ -64,7 +70,21 @@ function ManageScholarships() {
             <tbody className="divide-y divide-border">
               {list.map((s) => (
                 <tr key={s.id}>
-                  <td className="px-5 py-3"><div className="font-medium">{s.title}</div><div className="text-xs text-muted-foreground">{s.provider}</div></td>
+                  <td className="px-5 py-3">
+                    <div className="flex items-center gap-3">
+                      {s.posterUrl && (
+                        <img
+                          src={s.posterUrl}
+                          alt={s.title}
+                          className="h-10 w-10 shrink-0 rounded-md border border-border object-cover"
+                        />
+                      )}
+                      <div>
+                        <div className="font-medium">{s.title}</div>
+                        <div className="text-xs text-muted-foreground">{s.provider}</div>
+                      </div>
+                    </div>
+                  </td>
                   <td className="px-5 py-3"><Tag>{s.category}</Tag></td>
                   <td className="whitespace-nowrap px-5 py-3 text-muted-foreground">{formatDate(s.deadline)}</td>
                   <td className="px-5 py-3">
@@ -101,7 +121,31 @@ function ScholarshipForm({ initial, onClose }: { initial: FormState; onClose: ()
   const [errors, setErrors] = useState<Record<string, string>>({});
   const up = (k: keyof FormState) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
-  const submit = (e: FormEvent) => {
+  const handlePosterChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setErrors((prev) => ({ ...prev, posterUrl: "Please select a valid image file (PNG, JPG, WebP)." }));
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setErrors((prev) => ({ ...prev, posterUrl: "Poster image must be smaller than 2 MB." }));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setF((prev) => ({ ...prev, posterUrl: reader.result as string }));
+        setErrors((prev) => {
+          const { posterUrl: _p, ...rest } = prev;
+          return rest;
+        });
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const err: Record<string, string> = {};
     (["title", "provider", "location", "description", "benefits", "instructions", "deadline"] as const).forEach((k) => {
@@ -111,7 +155,12 @@ function ScholarshipForm({ initial, onClose }: { initial: FormState; onClose: ()
     if (!lines(f.documents).length) err["documents"] = "Add at least one document.";
     setErrors(err);
     if (Object.keys(err).length) return;
-    actions.saveScholarship({ ...f, eligibility: lines(f.eligibility), documents: lines(f.documents) });
+    await actions.saveScholarship({
+      ...f,
+      posterUrl: f.posterUrl || undefined,
+      eligibility: lines(f.eligibility),
+      documents: lines(f.documents),
+    });
     toast.success(f.id ? "Scholarship updated" : "Scholarship created");
     onClose();
   };
@@ -121,6 +170,30 @@ function ScholarshipForm({ initial, onClose }: { initial: FormState; onClose: ()
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader><DialogTitle>{f.id ? "Edit scholarship" : "Add scholarship"}</DialogTitle></DialogHeader>
         <form onSubmit={submit} noValidate className="space-y-3">
+          <F label="Poster photo (optional)" err={errors["posterUrl"]}>
+            {f.posterUrl ? (
+              <div className="relative overflow-hidden rounded-lg border border-border bg-muted/40">
+                <img src={f.posterUrl} alt="Scholarship poster preview" className="max-h-52 w-full object-cover" />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setF({ ...f, posterUrl: "" })}
+                  className="absolute top-2 right-2 gap-1 shadow-xs"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Remove
+                </Button>
+              </div>
+            ) : (
+              <label className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-muted/20 px-4 py-6 text-center transition-colors hover:bg-muted/40">
+                <ImagePlus className="h-6 w-6 text-muted-foreground" />
+                <span className="text-xs font-medium text-foreground">Click to upload poster image</span>
+                <span className="text-[11px] text-muted-foreground">PNG, JPG, or WebP (max 2 MB)</span>
+                <input type="file" accept="image/*" className="sr-only" onChange={handlePosterChange} />
+              </label>
+            )}
+          </F>
           <F label="Title" err={errors["title"]}><Input value={f.title} onChange={up("title")} /></F>
           <div className="grid gap-3 sm:grid-cols-2">
             <F label="Provider" err={errors["provider"]}><Input value={f.provider} onChange={up("provider")} /></F>

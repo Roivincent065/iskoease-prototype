@@ -76,9 +76,17 @@ function AdminApplications() {
               </DialogHeader>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
                 <dt className="text-muted-foreground">Email</dt><dd>{selected.email}</dd>
+                {selected.details?.studentId && <><dt className="text-muted-foreground">Student ID</dt><dd>{selected.details.studentId}</dd></>}
+                {selected.details?.contactNumber && <><dt className="text-muted-foreground">Contact</dt><dd>{selected.details.contactNumber}</dd></>}
+                {selected.details?.birthDate && <><dt className="text-muted-foreground">Birth date</dt><dd>{selected.details.birthDate}</dd></>}
+                {selected.details?.citizenship && <><dt className="text-muted-foreground">Citizenship</dt><dd>{selected.details.citizenship}</dd></>}
+                {selected.details?.address && <><dt className="text-muted-foreground">Address</dt><dd>{selected.details.address}</dd></>}
                 <dt className="text-muted-foreground">School</dt><dd>{selected.school}</dd>
                 <dt className="text-muted-foreground">Course</dt><dd>{selected.course}</dd>
                 <dt className="text-muted-foreground">Year level</dt><dd>{selected.yearLevel}</dd>
+                {selected.details?.gwa && <><dt className="text-muted-foreground">GWA / GPA</dt><dd>{selected.details.gwa}</dd></>}
+                {selected.details?.guardianName && <><dt className="text-muted-foreground">Parent / Guardian</dt><dd>{selected.details.guardianName} ({selected.details.guardianOccupation})</dd></>}
+                {selected.details?.householdIncome && <><dt className="text-muted-foreground">Household Income</dt><dd>{selected.details.householdIncome}</dd></>}
                 <dt className="text-muted-foreground">Submitted</dt><dd>{formatDate(selected.submittedAt)}</dd>
               </dl>
               <div>

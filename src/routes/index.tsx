@@ -65,11 +65,15 @@ function LoginPage() {
   };
 
   return (
-    <div className="grid min-h-screen bg-background lg:grid-cols-2">
+    <div className="grid min-h-screen bg-background lg:grid-cols-2 xl:grid-cols-[1.15fr_1fr] 2xl:grid-cols-[1.2fr_1fr]">
       {/* Left Brand Showcase Panel */}
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-primary via-primary/90 to-[oklch(0.46_0.21_288)] p-10 text-primary-foreground lg:flex xl:p-14">
-        <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-slate-900 p-10 text-white lg:flex xl:p-14 2xl:p-20">
+        <img
+          src="/nemsu-campus.webp"
+          alt="North Eastern Mindanao State University campus"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/85 via-primary/70 to-[oklch(0.30_0.18_288)]/85" />
 
         <div className="relative flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white p-0.5 shadow-md">
@@ -77,11 +81,11 @@ function LoginPage() {
           </div>
           <div className="leading-tight">
             <div className="text-lg font-bold tracking-tight">ISKOEASE</div>
-            <div className="text-xs text-primary-foreground/80">Scholarship Portal</div>
+            <div className="text-xs text-white/85">Scholarship Portal</div>
           </div>
         </div>
 
-        <div className="relative my-auto max-w-md space-y-6">
+        <div className="relative my-auto max-w-md space-y-6 xl:max-w-lg 2xl:max-w-xl">
           <div className="space-y-3">
             <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur-xs">
               Student &amp; Institution Portal
@@ -89,38 +93,38 @@ function LoginPage() {
             <h1 className="text-3xl font-bold tracking-tight xl:text-4xl">
               Your Path to a Brighter Future
             </h1>
-            <p className="text-sm leading-relaxed text-primary-foreground/85">
+            <p className="text-sm leading-relaxed text-white/90">
               Discover verified government, university, and private foundation scholarships in one unified platform.
             </p>
           </div>
 
           <div className="space-y-4 pt-2">
             {highlights.map((item) => (
-              <div key={item.title} className="flex items-start gap-3.5 rounded-lg bg-white/10 p-3.5 backdrop-blur-xs">
+              <div key={item.title} className="flex items-start gap-3.5 rounded-lg bg-slate-950/35 p-3.5 backdrop-blur-sm border border-white/15">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/15">
                   <item.icon className="h-4 w-4" />
                 </div>
                 <div>
                   <div className="text-sm font-semibold">{item.title}</div>
-                  <div className="mt-0.5 text-xs leading-relaxed text-primary-foreground/80">{item.desc}</div>
+                  <div className="mt-0.5 text-xs leading-relaxed text-white/85">{item.desc}</div>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="relative text-xs text-primary-foreground/75">
-          Prototype only. Accounts and application data are stored locally in your browser.
+        <div className="relative text-xs text-white/80">
+          North Eastern Mindanao State University — Scholarship Portal
         </div>
       </div>
 
       {/* Right Sign-In Panel */}
-      <div className="relative flex flex-col justify-center px-4 py-10 sm:px-8 lg:px-14">
+      <div className="relative flex flex-col justify-center px-4 py-10 sm:px-8 lg:px-14 xl:px-20">
         <div className="absolute top-4 right-4">
           <ThemeToggle />
         </div>
 
-        <div className="mx-auto w-full max-w-md">
+        <div className="mx-auto w-full max-w-md xl:max-w-lg">
           <div className="mb-8 flex flex-col items-center text-center lg:hidden">
             <img
               src="/logo.png"

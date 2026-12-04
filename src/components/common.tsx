@@ -103,8 +103,16 @@ export function SaveButton({ id, size = "sm" }: { id: string; size?: "sm" | "def
 
 export function ScholarshipCard({ s }: { s: Scholarship }) {
   return (
-    <div className="flex flex-col rounded-lg border border-border bg-card p-5">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="flex h-full flex-col justify-between overflow-hidden rounded-lg border border-border bg-card p-5 transition-colors hover:border-primary/40">
+      <div>
+        {s.posterUrl && (
+          <img
+            src={s.posterUrl}
+            alt={`${s.title} poster`}
+            className="mb-4 h-44 w-full rounded-md border border-border object-cover"
+          />
+        )}
+        <div className="flex flex-wrap items-center gap-2">
         <Tag>{s.category}</Tag>
         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
           <MapPin className="h-3 w-3" />
@@ -130,6 +138,7 @@ export function ScholarshipCard({ s }: { s: Scholarship }) {
             </Link>
           </Button>
         </div>
+      </div>
       </div>
     </div>
   );

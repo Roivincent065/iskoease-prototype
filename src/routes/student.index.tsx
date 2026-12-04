@@ -24,7 +24,7 @@ function StudentDashboard() {
         <StatCard label="Saved scholarships" value={saved.length} icon={Bookmark} />
         <StatCard label="Submitted applications" value={mine.length} icon={FileText} />
       </div>
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
         <Section title="Upcoming deadlines" action={<Link to="/student/scholarships" className={linkCls}>View all</Link>}>
           <ul className="divide-y divide-border">
             {upcoming.map((s) => (
@@ -53,7 +53,7 @@ function StudentDashboard() {
             ))}
           </ul>
         </Section>
-        <Section title="Recent announcements" className="lg:col-span-2" action={<Link to="/student/announcements" className={linkCls}>View all</Link>}>
+        <Section title="Recent announcements" className="lg:col-span-2 xl:col-span-1" action={<Link to="/student/announcements" className={linkCls}>View all</Link>}>
           <ul className="divide-y divide-border">
             {announcements.slice(0, 3).map((a) => (
               <li key={a.id} className="px-5 py-3">

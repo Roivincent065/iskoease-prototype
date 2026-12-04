@@ -14,6 +14,7 @@ export interface Scholarship {
   instructions: string;
   deadline: string; // YYYY-MM-DD
   active: boolean;
+  posterUrl?: string | undefined;
   createdAt: string;
 }
 
@@ -23,6 +24,18 @@ export interface Announcement {
   institution: string;
   date: string;
   content: string;
+}
+
+export interface ApplicationDetails {
+  studentId: string;
+  contactNumber: string;
+  birthDate: string;
+  citizenship: string;
+  address: string;
+  gwa: string;
+  guardianName: string;
+  guardianOccupation: string;
+  householdIncome: string;
 }
 
 export interface Application {
@@ -36,6 +49,7 @@ export interface Application {
   yearLevel: string;
   statement: string;
   documents: string[];
+  details?: ApplicationDetails | undefined;
   status: AppStatus;
   submittedAt: string;
 }
@@ -97,6 +111,21 @@ export const FINANCIAL_NEED_OPTIONS = [
   "Tuition Assistance",
   "Living / Book Allowance",
   "Merit-Based",
+];
+export const HOUSEHOLD_INCOME_BRACKETS = [
+  "Below PHP 150,000",
+  "PHP 150,000 - PHP 300,000",
+  "PHP 300,001 - PHP 500,000",
+  "Above PHP 500,000",
+];
+export const STANDARD_PH_DOCUMENTS = [
+  "Certificate of Registration (COR) / Enrollment",
+  "Latest Grade Report / Transcript of Records (TOR)",
+  "Certificate of Good Moral Character",
+  "PSA Birth Certificate",
+  "Barangay Certificate of Indigency / Residency",
+  "Parent's Income Tax Return (ITR) or BIR Tax Exemption",
+  "Valid School ID / 2x2 ID Photo",
 ];
 
 export const seedScholarships: Scholarship[] = [];

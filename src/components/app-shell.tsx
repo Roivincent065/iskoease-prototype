@@ -152,7 +152,7 @@ export function AppShell({
 
       {/* Main Content */}
       <main className="lg:pl-[68px]">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+        <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-8 xl:px-12 2xl:max-w-[1440px]">
           {loaded && current === role ? (
             <Outlet />
           ) : (

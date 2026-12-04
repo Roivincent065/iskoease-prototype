@@ -184,7 +184,7 @@ function RegisterPage() {
     <div className="min-h-screen bg-background">
       {/* Top Header */}
       <header className="sticky top-0 z-20 border-b border-border bg-card/95 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6 xl:max-w-6xl">
           <Link to="/" className="flex items-center gap-2.5">
             <img src="/logo.png" alt="IskoEase logo" className="h-9 w-9 rounded-full object-contain" />
             <div className="leading-tight">
@@ -206,7 +206,7 @@ function RegisterPage() {
         </div>
       </header>
 
-      <main className={cn("mx-auto px-4 py-8 sm:px-6 sm:py-10", step === 1 ? "max-w-md" : "max-w-3xl")}>
+      <main className={cn("mx-auto px-4 py-8 sm:px-6 sm:py-10", step === 1 ? "max-w-md xl:max-w-lg" : "max-w-3xl xl:max-w-4xl")}>
         {/* Step Progress Indicator */}
         <div className="mb-6 flex items-center justify-center gap-2 text-xs font-medium">
           <div
