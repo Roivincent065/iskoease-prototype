@@ -121,7 +121,7 @@ function ScholarshipForm({ initial, onClose }: { initial: FormState; onClose: ()
   const [errors, setErrors] = useState<Record<string, string>>({});
   const up = (k: keyof FormState) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
-  const handlePosterChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const handlePosterChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
@@ -132,17 +132,19 @@ function ScholarshipForm({ initial, onClose }: { initial: FormState; onClose: ()
       setErrors((prev) => ({ ...prev, posterUrl: "Poster image must be smaller than 2 MB." }));
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setF((prev) => ({ ...prev, posterUrl: reader.result as string }));
-        setErrors((prev) => {
-          const { posterUrl: _p, ...rest } = prev;
-          return rest;
-        });
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const publicUrl = await actions.uploadPoster(file);
+      setF((prev) => ({ ...prev, posterUrl: publicUrl }));
+      setErrors((prev) => {
+        const { posterUrl: _p, ...rest } = prev;
+        return rest;
+      });
+    } catch (err) {
+      setErrors((prev) => ({
+        ...prev,
+        posterUrl: err instanceof Error ? err.message : "Failed to upload poster image.",
+      }));
+    }
   };
 
   const submit = async (e: FormEvent) => {
